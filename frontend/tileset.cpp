@@ -13,6 +13,20 @@ const char *const kSpriteSuffix[8] = {
     "explode",
 };
 
+/// The sprite sheets are palette PNGs with no alpha channel and no transparent
+/// index: each one is drawn on a flat background colour instead - pure black
+/// for most of them, a very dark blue for the monster.  Take the colour of the
+/// top-left pixel, which is background on every sheet, and knock it out.
+void colorKey(gfx::Bitmap *bitmap) {
+    if (!bitmap->valid()) return;
+    gfx::Color *px = bitmap->pixels();
+    const gfx::Color key = px[0] | 0xFF000000u;
+    const std::size_t n = std::size_t(bitmap->width()) * bitmap->height();
+    for (std::size_t i = 0; i < n; ++i) {
+        if ((px[i] | 0xFF000000u) == key) px[i] = 0;
+    }
+}
+
 bool loadPng(const std::string &path, gfx::Bitmap *out) {
     int w = 0, h = 0, channels = 0;
     unsigned char *data = stbi_load(path.c_str(), &w, &h, &channels, 4);
@@ -36,7 +50,8 @@ bool Tileset::load(const std::string &dir, const std::string &name) {
     for (int i = 1; i < 8; ++i) {
         const std::string path = dir + "/" + name + "-sprite-" +
                                  kSpriteSuffix[i] + ".png";
-        loadPng(path, &sprites_[i]);  // absence is not fatal
+        if (loadPng(path, &sprites_[i]))  // absence is not fatal
+            colorKey(&sprites_[i]);
     }
     return true;
 }

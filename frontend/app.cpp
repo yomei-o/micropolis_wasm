@@ -299,6 +299,13 @@ void App::debugNewCity(int seed, int level) {
     startNewCity(seed, GameLevel(level));
 }
 
+int App::debugActiveSprites() const {
+    int n = 0;
+    for (SimSprite *s = sim_->spriteList; s != nullptr; s = s->next)
+        if (s->frame != 0) ++n;
+    return n;
+}
+
 int App::debugTile(int x, int y) const { return sim_->getTile(x, y) & LOMASK; }
 
 bool App::debugTileToScreen(int tx, int ty, int *sx, int *sy) const {

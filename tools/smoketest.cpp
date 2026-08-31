@@ -310,6 +310,29 @@ int main(int argc, char **argv) {
     shot("15b-kyoto-eval");
     key("Escape");
 
+    // --- sprites ------------------------------------------------------------
+    // Sprites only appear in a city with something going on, and the surest
+    // way to get one on screen is to ask for a disaster.  The artwork has no
+    // alpha channel, so this is also the check that the colour key works.
+    std::printf("sprites\n");
+    const int spritesBefore = app.debugActiveSprites();
+    click(1188, 17);           // Disasters
+    frames(3);
+    click(547, 382);           // Monster
+    frames(30);
+    check("a monster appeared", app.debugActiveSprites() > spritesBefore);
+    // The engine sends an important message for a disaster, which opens the
+    // notice panel; dismiss it before clicking anything else.
+    key("Escape");
+    click(1188, 17);
+    frames(3);
+    click(547, 352);           // Tornado
+    frames(30);
+    check("and a tornado", app.debugActiveSprites() >= 2);
+    key("Escape");
+    shot("15c-kyoto-sprites");
+    check("no dialog left open", !app.debugDialogOpen());
+
     app.loadCityFromPath("/cities/scenario_san_francisco.cty");
     frames(6);
     check("san francisco has buildings",

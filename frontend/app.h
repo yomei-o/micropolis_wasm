@@ -120,6 +120,8 @@ class App {
     /// Number of map cells whose tile is in [firstTile, lastTile].
     int debugCountTiles(int firstTile, int lastTile) const;
     int debugTile(int x, int y) const;
+    /// Number of sprites the engine currently has on the map.
+    int debugActiveSprites() const;
     /// Start a city from a fixed seed, so an automated run is reproducible.
     void debugNewCity(int seed, int level);
     /// Where tile (tx, ty) currently sits on screen; false if it is scrolled

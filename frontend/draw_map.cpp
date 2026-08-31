@@ -216,9 +216,13 @@ void App::drawMapSprites(gfx::Canvas &c) {
             tiles_.spriteFrameRect(s->type, s->frame, s->width, s->height);
         if (src.empty()) continue;
 
-        // Sprite coordinates are map pixels at sixteen pixels per tile.
-        const int px = mapView_.x + (s->x * zoom_) / Tileset::kTilePixels - scrollX_;
-        const int py = mapView_.y + (s->y * zoom_) / Tileset::kTilePixels - scrollY_;
+        // Sprite coordinates are map pixels at sixteen pixels per tile, and
+        // the drawing origin is the position plus the per-kind offset - the
+        // engine keeps x,y on the movement groove, not on the artwork.
+        const int spriteX = s->x + s->xOffset;
+        const int spriteY = s->y + s->yOffset;
+        const int px = mapView_.x + (spriteX * zoom_) / Tileset::kTilePixels - scrollX_;
+        const int py = mapView_.y + (spriteY * zoom_) / Tileset::kTilePixels - scrollY_;
         const int w = (s->width * zoom_) / Tileset::kTilePixels;
         const int h = (s->height * zoom_) / Tileset::kTilePixels;
         if (w <= 0 || h <= 0) continue;
