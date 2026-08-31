@@ -60,6 +60,9 @@ LDFLAGS="$OPT -lembind
          --preload-file $ROOT/assets/cities@/cities"
 
 mkdir -p "$OBJ" "$OUT"
+# GitHub Pages runs Jekyll over the published directory unless told not to,
+# and the bundle is a plain static site that only wants copying.
+: > "$OUT/.nojekyll"
 
 echo "== generate =="
 # Both generated headers are committed, so this only matters when the fonts or
