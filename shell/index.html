@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Micropolis - SimCity Classic in WebAssembly</title>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    overflow: hidden;
+    background: #14161c;
+    color: #e4eaf4;
+    font: 13px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  #canvas {
+    display: block;
+    width: 100vw;
+    height: 100vh;
+    /* The whole UI is pixel art rendered at one device pixel per canvas
+       pixel; let it stay crisp when the browser scales it. */
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    outline: none;
+    touch-action: none;
+    cursor: crosshair;
+  }
+  #boot {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    background: #14161c;
+    z-index: 10;
+  }
+  #boot h1 { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: .04em; }
+  #boot p { margin: 0; color: #929eb2; }
+  #bar { width: 260px; height: 6px; background: #262a34; border-radius: 3px; overflow: hidden; }
+  #bar > i { display: block; height: 100%; width: 12%; background: #56a0ff; transition: width .2s; }
+</style>
+</head>
+<body>
+<div id="boot">
+  <h1>Micropolis</h1>
+  <p id="boot-status">Loading the city engine...</p>
+  <div id="bar"><i id="bar-fill"></i></div>
+</div>
+<canvas id="canvas" tabindex="0"></canvas>
+
+<script>
+  // The canvas backing store tracks the window exactly, one canvas pixel per
+  // CSS pixel: the front end is pixel art, so a device-pixel-ratio-scaled
+  // buffer would only cost fill rate without looking better.
+  function sizeCanvas() {
+    const canvas = document.getElementById('canvas');
+    const w = Math.max(320, Math.floor(window.innerWidth));
+    const h = Math.max(240, Math.floor(window.innerHeight));
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+    }
+  }
+  sizeCanvas();
+  window.addEventListener('resize', sizeCanvas);
+
+  // The right mouse button pans the map, so the context menu has to go.
+  document.getElementById('canvas').addEventListener('contextmenu',
+      (e) => e.preventDefault());
+  document.getElementById('canvas').focus();
+
+  var Module = {
+    canvas: document.getElementById('canvas'),
+    setStatus: function (text) {
+      const el = document.getElementById('boot-status');
+      if (el && text) el.textContent = text;
+    },
+    monitorRunDependencies: function (left) {
+      const fill = document.getElementById('bar-fill');
+      if (fill) fill.style.width = (left > 0 ? 40 : 100) + '%';
+    },
+    onRuntimeInitialized: function () {
+      const boot = document.getElementById('boot');
+      if (boot) boot.remove();
+      document.getElementById('canvas').focus();
+    },
+  };
+</script>
+{{{ SCRIPT }}}
+</body>
+</html>

@@ -1,0 +1,25 @@
+--- a/engine/src/micropolis.cpp
++++ b/engine/src/micropolis.cpp
+@@ -103,6 +103,22 @@
+         policeStationEffectMap(0),
+         comRateMap(0)
+ {
++    // Pointer members that init() does not reach before something else
++    // reads them.  initMapArrays(), called two lines down, allocates the
++    // map only `if (!mapBase)`, and setCallback() deletes `callback`
++    // before overwriting it - both of which need a defined value here
++    // rather than whatever the allocator last left in the object.
++    callback = NULL;
++    mapBase = NULL;
++    mopBase = NULL;
++    resHist = NULL;
++    comHist = NULL;
++    indHist = NULL;
++    moneyHist = NULL;
++    pollutionHist = NULL;
++    crimeHist = NULL;
++    miscHist = NULL;
++
+     initMapArrays();
+ }
+ 

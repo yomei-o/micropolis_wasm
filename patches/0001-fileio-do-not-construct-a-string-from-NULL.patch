@@ -1,0 +1,13 @@
+--- a/engine/src/fileio.cpp
++++ b/engine/src/fileio.cpp
+@@ -471,8 +471,8 @@
+  */
+ void Micropolis::loadScenario(Scenario s)
+ {
+-    std::string name = NULL;
+-    std::string fname = NULL;
++    std::string name;
++    std::string fname;
+ 
+     cityFileName = "";
+ 

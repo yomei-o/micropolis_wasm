@@ -1,0 +1,9 @@
+# Shell scripts must keep LF or sh chokes on them after a Windows checkout.
+*.sh text eol=lf
+
+# Everything the build reads byte for byte.
+*.cty binary
+*.png binary
+*.wasm binary
+*.data binary
+*.bdf -text
