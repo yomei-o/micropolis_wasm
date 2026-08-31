@@ -95,8 +95,20 @@ gfx::Rect Tileset::spriteFrameRect(int spriteType, int frame, int width,
     if (!sheet || width <= 0 || height <= 0) return gfx::Rect();
     const int count = sheet->width() / width;
     if (count <= 0) return gfx::Rect();
+
     // The engine numbers frames from one; zero means the sprite is inactive.
     int index = frame - 1;
+
+    // The train strip is drawn in order of angle - vertical, "/", horizontal,
+    // "\" - and not in the order the engine numbers its frames, where 1 is
+    // north/south, 2 is east/west and 3 and 4 are the two turns.  Taking the
+    // strip at face value put a diagonal carriage on every straight east-west
+    // run.  The other kinds do line up frame for frame.
+    if (spriteType == 1) {  // SPRITE_TRAIN
+        static const int kTrainSlot[5] = {0, 2, 1, 3, 4};
+        if (frame >= 1 && frame <= 5) index = kTrainSlot[frame - 1];
+    }
+
     if (index < 0) index = 0;
     if (index >= count) index = count - 1;
     return gfx::Rect(index * width, 0, width, height);
