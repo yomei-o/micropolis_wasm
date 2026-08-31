@@ -316,6 +316,35 @@ int main(int argc, char **argv) {
           app.debugCountTiles(RESBASE, LASTZONE) > 100);
     shot("16-san-francisco");
 
+    // --- the money cheat ----------------------------------------------------
+    // Last, because it leaves the treasury full and the rest of the run is
+    // more interesting on a real economy.
+    std::printf("money cheat\n");
+    check("off to begin with", !app.debugInfiniteFunds());
+    click(883, 17);  // the Cheat button, immediately left of New
+    frames(2);
+    check("the button turns it on", app.debugInfiniteFunds());
+    check("the treasury filled up", app.debugFunds() >= 1000000);
+    shot("16a-cheat-on");
+    key("KeyM");
+    frames(2);
+    check("the m key turns it off", !app.debugInfiniteFunds());
+    key("KeyM");
+    frames(2);
+    check("and back on", app.debugInfiniteFunds());
+    // Spending does not run it dry: it refills below half a million.
+    pickTool(14);  // airport, the priciest tool at $10,000
+    for (int i = 0; i < 60; ++i) {
+        int zx = 0, zy = 0;
+        if (!findClearBlock(app, 6, &zx, &zy)) break;
+        if (!buildAt(app, zx, zy, 6)) break;
+    }
+    frames(4);
+    check("still solvent after spending", app.debugFunds() >= 500000);
+    click(883, 17);
+    frames(2);
+    check("the button turns it off", !app.debugInfiniteFunds());
+
     // --- a smaller window still lays out ------------------------------------
     std::printf("compact layout\n");
     app.resize(700, 520);

@@ -40,9 +40,15 @@ lightning bolt has no power and will never grow.
 | `1` `2` `3` | residential, commercial, industrial |
 | `o` `f` `s` `h` | police, fire, stadium, sea port |
 | `c` `n` `a` `q` | coal, nuclear, airport, query |
+| `m` | unlimited funds, for testing (same as the **Cheat** button) |
 | space, `0` | pause / resume, pause |
 | `-` `=` | zoom out, zoom in |
 | arrows | scroll |
+
+**Cheat** in the title bar turns on unlimited funds: the treasury tops itself
+back up to $1,000,000 whenever it falls below half that, so the price of a
+thing is never what stops you from trying it. The figure turns blue while the
+cheat is holding it up, so it is never mistaken for money the city earned.
 
 Thirty-one cities and scenarios ship in the bundle — Kyoto, Yokohama, Kobe,
 Hamburg, the 1906 San Francisco earthquake, 1972 Detroit — under **Load**. You

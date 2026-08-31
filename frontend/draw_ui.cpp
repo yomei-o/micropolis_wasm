@@ -78,7 +78,7 @@ void App::drawTopBar(gfx::Canvas &c) {
     static const MenuItem kMenu[] = {
         {"New", "New", Dialog::kNewCity},
         {"Load", "Load", Dialog::kLoadCity},
-        {"Budget", "$", Dialog::kBudget},
+        {"Budget", "Bud", Dialog::kBudget},
         {"Eval", "Eval", Dialog::kEvaluation},
         {"Graph", "Graph", Dialog::kGraph},
         {"Disaster", "Dis", Dialog::kDisaster},
@@ -90,7 +90,7 @@ void App::drawTopBar(gfx::Canvas &c) {
 
     // Long labels unless they would leave the read-out less than a third of
     // the bar.
-    int wide = 4 * 52 + 12;
+    int wide = 4 * 52 + 12 + 60;
     for (const MenuItem &m : kMenu)
         wide += gfx::textWidth(gfx::kSmallFont, m.label) + 21;
     const bool tight = wide > (width_ * 2) / 3;
@@ -109,6 +109,16 @@ void App::drawTopBar(gfx::Canvas &c) {
             openDialog(kMenu[i].dialog);
     }
 
+    // The money cheat, for testing something without saving up for it first.
+    {
+        const char *label = tight ? "$$" : "Cheat";
+        const int bw = gfx::textWidth(gfx::kSmallFont, label) + 18;
+        rx -= bw + 12;
+        if (ui::button(c, input_, gfx::Rect(rx, by, bw - 3, bh), label, true,
+                       infiniteFunds_))
+            toggleInfiniteFunds();
+    }
+
     rx -= 12;
     for (int i = 3; i >= 0; --i) {
         rx -= speedW;
@@ -123,8 +133,8 @@ void App::drawTopBar(gfx::Canvas &c) {
     const int cy = topBar_.y + (topBar_.h - gfx::kBigFont.height) / 2;
     int x = 10;
 
-    c.text(gfx::kBigFont, x, cy, sim_->cityName.c_str(), ui::kTheme.text);
-    x += gfx::textWidth(gfx::kBigFont, sim_->cityName) + 18;
+    c.text(gfx::kBigFont, x, cy, cityLabel_.c_str(), ui::kTheme.text);
+    x += gfx::textWidth(gfx::kBigFont, cityLabel_) + 18;
 
     char buf[64];
     const int month = int(sim_->cityMonth) % 12;
@@ -133,11 +143,14 @@ void App::drawTopBar(gfx::Canvas &c) {
     c.text(gfx::kBigFont, x, cy, buf, ui::kTheme.textDim);
     x += gfx::textWidth(gfx::kBigFont, buf) + 18;
 
-    // Funds, coloured when the city is running out.
+    // Funds, coloured when the city is running out - or in the accent colour
+    // while the cheat is holding them up, so the figure is never mistaken for
+    // one the city earned.
     const std::string funds = ui::money(sim_->totalFunds);
-    const gfx::Color fundsColor = sim_->totalFunds < 0    ? ui::kTheme.bad
-                                  : sim_->totalFunds < 500 ? ui::kTheme.warn
-                                                           : ui::kTheme.good;
+    const gfx::Color fundsColor = infiniteFunds_      ? ui::kTheme.accent
+                                  : sim_->totalFunds < 0    ? ui::kTheme.bad
+                                  : sim_->totalFunds < 500  ? ui::kTheme.warn
+                                                            : ui::kTheme.good;
     c.text(gfx::kBigFont, x, cy, funds.c_str(), fundsColor);
     x += gfx::textWidth(gfx::kBigFont, funds) + 18;
 

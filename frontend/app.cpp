@@ -26,6 +26,14 @@ constexpr double kAnimIntervalMs = 1000.0 / 12.0;
 
 int clampi(int v, int lo, int hi) { return v < lo ? lo : (v > hi ? hi : v); }
 
+// With the money cheat on, the treasury is refilled to kCheatFunds whenever it
+// drops below kCheatFloor.  Topping up on a threshold rather than every frame
+// leaves the price of what you just built visible in the read-out, and keeps
+// the figure well clear of the range where the budget's own arithmetic on a
+// 32-bit Quad would overflow.
+constexpr long kCheatFunds = 1000000;
+constexpr long kCheatFloor = 500000;
+
 }  // namespace
 
 std::string prettyCityName(const std::string &file) {
@@ -124,6 +132,7 @@ void App::startNewCity(int seed, GameLevel level) {
     sim_->setGameLevel(level);
     sim_->setGameLevelFunds(level);
     sim_->setCityName("Micropolis");
+    cityLabel_ = "Micropolis";
     sim_->setSpeed(3);
     sim_->setPasses(1);
     sim_->simPaused = false;
@@ -164,6 +173,16 @@ void App::openDialog(Dialog d) {
 }
 
 void App::closeDialog() { dialog_ = Dialog::kNone; }
+
+void App::toggleInfiniteFunds() {
+    infiniteFunds_ = !infiniteFunds_;
+    if (infiniteFunds_) {
+        sim_->setFunds(kCheatFunds);
+        log("Unlimited funds ON - the treasury refills itself.", false, -1, -1);
+    } else {
+        log("Unlimited funds OFF.", false, -1, -1);
+    }
+}
 
 void App::log(const std::string &text, bool important, int x, int y) {
     LogLine line;
@@ -292,9 +311,9 @@ bool App::debugTileToScreen(int tx, int ty, int *sx, int *sy) const {
 
 void App::loadCityFromPath(const std::string &path) {
     if (sim_->loadCity(path)) {
-        // loadCity names the city after the file; the raw stem is not what
-        // belongs in a title bar.
-        sim_->setCityName(prettyCityName(path));
+        // loadCity names the city after the file, which is right for saving
+        // it again but not for showing.
+        cityLabel_ = prettyCityName(path);
         centerOn(WORLD_W / 2, WORLD_H / 2);
         budgetTax_ = sim_->cityTax;
         log("Restored a Saved City.", false, -1, -1);
@@ -446,6 +465,11 @@ void App::onKey(const std::string &code, bool down, bool shift) {
         key = char(code[3] | 0x20);
     else if (code.size() == 6 && code.compare(0, 5, "Digit") == 0)
         key = code[5];
+
+    if (key == 'm') {
+        toggleInfiniteFunds();
+        return;
+    }
     if (key) {
         for (int i = 0; i < kToolCount; ++i)
             if (kTools[i].shortcut == key) {
@@ -477,6 +501,11 @@ void App::tick(double nowMs) {
         lastAnimMs_ = nowMs;
         sim_->animateTiles();
     }
+
+    // Refill after the ticks, so the sim has already collected taxes and paid
+    // for maintenance out of the real balance.
+    if (infiniteFunds_ && sim_->totalFunds < kCheatFloor)
+        sim_->setFunds(kCheatFunds);
 
     drainEngineEvents(nowMs);
 

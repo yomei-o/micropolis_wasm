@@ -456,6 +456,8 @@ void App::drawHelpDialog(gfx::Canvas &c, const gfx::Rect &body) {
         "  1 2 3               residential commercial industrial",
         "  o f s h c n a q     police fire stadium port coal nuclear",
         "                      airport query",
+        "  m                   unlimited funds, for testing (the Cheat",
+        "                      button does the same)",
         "",
         "The overview map on the right colours the city by power, traffic,",
         "pollution, crime, land value and the rest. Click it to jump there.",

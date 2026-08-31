@@ -109,6 +109,7 @@ class App {
     // Read-only accessors for tools/smoketest.cpp.  They expose exactly what
     // an automated run has to assert on, and nothing the UI itself uses.
     int debugToolIndex() const { return toolIndex_; }
+    bool debugInfiniteFunds() const { return infiniteFunds_; }
     int debugZoom() const { return zoom_; }
     bool debugDialogOpen() const { return dialog_ != Dialog::kNone; }
     long long debugFunds() const;
@@ -166,6 +167,7 @@ class App {
 
     void openDialog(Dialog d);
     void closeDialog();
+    void toggleInfiniteFunds();
     void log(const std::string &text, bool important, int x, int y);
 
     // --- state ------------------------------------------------------------
@@ -210,6 +212,17 @@ class App {
     double toolStatusUntil_ = 0.0;
 
     Overlay overlay_ = Overlay::kAll;
+
+    /// What the title bar calls this city.  Kept here rather than in the
+    /// engine because Micropolis::setCityName() rewrites everything that is
+    /// not alphanumeric to an underscore - it is a save-file name, not a
+    /// label.
+    std::string cityLabel_ = "Micropolis";
+
+    /// Debug aid: keep the treasury topped up so cost is never what stops you
+    /// from testing something.  Off by default, and never touched by the
+    /// engine - App simply refills the funds between ticks.
+    bool infiniteFunds_ = false;
 
     // Dialogs.
     Dialog dialog_ = Dialog::kNone;
